@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barbearia do Vitão</title>
+<style>
+:root{--amarelo:#ffe600;--azul:#3483fa;--azul-escuro:#2968c8;--preto:#222;--cinza-bg:#f5f5f5;--cinza-borda:#e0e0e0;--cinza-texto:#666;--verde:#39b54a;--vermelho:#e63946;--sombra:0 2px 8px rgba(0,0,0,.12);--raio:10px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--preto);background:#f4f4f4;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:.85rem 1.6rem;border-radius:var(--raio);font-weight:700;font-size:1rem;transition:filter .15s,transform .1s}
+.btn:active{transform:scale(.97)}
+.btn-primario{background:var(--azul);color:#fff}
+.btn-primario:hover{filter:brightness(1.1)}
+.btn-gasto{background:var(--vermelho);color:#fff;width:100%;padding:.85rem;border-radius:var(--raio);font-weight:700;font-size:1rem;transition:filter .15s}
+.btn-gasto:hover{filter:brightness(.92)}
+
+/* topo */
+.topo{background:#fff;box-shadow:var(--sombra);position:sticky;top:0;z-index:50}
+.topo-linha1{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.1rem;max-width:860px;margin:0 auto}
+.logo{font-size:1.1rem;font-weight:800}
+.logo span{color:var(--azul)}
+.btn-admin{background:var(--amarelo);font-weight:700;font-size:.85rem;padding:.4rem 1rem;border-radius:var(--raio)}
+.btn-admin:hover{filter:brightness(.93)}
+
+/* hero */
+.hero{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);color:#fff;text-align:center;padding:2.5rem 1.25rem}
+.hero h1{font-size:clamp(1.5rem,5vw,2rem)}
+.hero p{margin:.6rem auto 0;color:#aac;font-size:.95rem;max-width:400px}
+
+/* seções */
+.secao{max-width:860px;margin:0 auto;padding:2rem 1.25rem}
+.secao-alterna{background:var(--cinza-bg)}
+.titulo-secao{font-size:1.2rem;margin-bottom:1rem}
+.sub{color:var(--cinza-texto);font-size:.88rem;margin-bottom:1.2rem}
+
+/* cartões */
+.grade-servicos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem}
+.cartao-servico{background:#fff;border:1px solid var(--cinza-borda);border-radius:var(--raio);padding:1.5rem 1.25rem;text-align:center;box-shadow:var(--sombra);transition:box-shadow .2s,transform .15s}
+.cartao-servico:hover{box-shadow:0 6px 20px rgba(0,0,0,.15);transform:translateY(-2px)}
+.icone-servico{font-size:3rem;margin-bottom:.5rem}
+.cartao-servico h3{font-size:1.1rem;margin-bottom:.3rem}
+.desc-servico{font-size:.83rem;color:var(--cinza-texto);margin-bottom:.8rem}
+.preco-servico{font-size:2rem;font-weight:300;color:var(--azul);margin-bottom:1rem}
+.btn-servico{width:100%;padding:.7rem;border-radius:var(--raio);background:var(--azul);color:#fff;font-weight:700;font-size:.95rem;transition:filter .15s,transform .1s}
+.btn-servico:hover{filter:brightness(1.1)}
+.btn-servico:active{transform:scale(.97)}
+
+/* formulário */
+.cartao-form{background:#fff;border:1px solid var(--cinza-borda);border-radius:var(--raio);padding:1.25rem;max-width:480px;display:flex;flex-direction:column;gap:.85rem;box-shadow:var(--sombra)}
+.cartao-form label{display:flex;flex-direction:column;gap:.3rem;font-size:.85rem;font-weight:600}
+.cartao-form input{border:1px solid var(--cinza-borda);border-radius:var(--raio);padding:.65rem .75rem;font:inherit;font-size:.95rem;transition:border-color .15s}
+.cartao-form input:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(52,131,250,.15)}
+
+/* rodapé */
+.rodape{background:#222;color:#aaa;text-align:center;padding:1.2rem 1rem;font-size:.85rem;margin-top:2rem}
+
+/* overlay */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100}
+.overlay.visivel{display:block}
+
+/* modal */
+.modal{display:none;position:fixed;inset:0;z-index:110;align-items:center;justify-content:center;padding:1rem}
+.modal.visivel{display:flex}
+.modal-caixa{background:#fff;border-radius:var(--raio);padding:1.75rem 1.5rem;width:100%;max-width:340px;text-align:center;box-shadow:0 16px 48px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:.45rem;animation:popIn .2s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-icone{font-size:3rem}
+.modal-caixa h3{font-size:1.25rem}
+.modal-preco{font-size:2rem;font-weight:700;color:var(--azul)}
+.modal-campo{width:100%;display:flex;flex-direction:column;gap:.3rem;text-align:left;margin-top:.3rem}
+.modal-campo label{font-size:.82rem;font-weight:600;color:var(--cinza-texto)}
+.modal-campo input{border:1px solid var(--cinza-borda);border-radius:var(--raio);padding:.65rem .75rem;font:inherit;font-size:.95rem;width:100%;transition:border-color .15s}
+.modal-campo input:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3px rgba(52,131,250,.15)}
+.modal-botoes{display:flex;flex-direction:column;width:100%;gap:.4rem;margin-top:.6rem}
+.modal-botoes .btn{width:100%}
+.btn-cancelar{color:#aaa;font-size:.9rem;padding:.4rem;width:100%;text-align:center}
+.btn-cancelar:hover{color:var(--vermelho)}
+
+/* toast */
+.toast{display:none;position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:.75rem 1.5rem;border-radius:999px;z-index:200;font-size:.9rem;white-space:nowrap;max-width:90vw;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.3);animation:sobe .2s ease}
+.toast.visivel{display:block}
+@keyframes sobe{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* mobile */
+@media(max-width:600px){.grade-servicos{grid-template-columns:1fr 1fr}.modal-caixa{padding:1.5rem 1rem}}
+@media(max-width:360px){.grade-servicos{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-linha1">
+    <span class="logo">✂️ Barbearia do <span>Vitão</span></span>
+    <button class="btn-admin" id="btnIrAdmin">Painel ↗</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Registrar atendimento</h1>
+    <p>Selecione o serviço, coloque o nome do cliente e confirme.</p>
+  </section>
+
+  <section class="secao">
+    <h2 class="titulo-secao">Serviços</h2>
+    <div class="grade-servicos" id="listaServicos"></div>
+  </section>
+
+  <section class="secao secao-alterna">
+    <h2 class="titulo-secao">Registrar gasto</h2>
+    <p class="sub">Produtos, equipamentos ou qualquer saída de dinheiro.</p>
+    <form id="formGasto" class="cartao-form">
+      <label>Descrição
+        <input type="text" id="gDesc" required placeholder="Ex: Lâminas, pomada…">
+      </label>
+      <label>Valor (R$)
+        <input type="number" id="gValor" required min="0.01" step="0.01" placeholder="0.00">
+      </label>
+      <button type="submit" class="btn btn-gasto">Registrar gasto</button>
+    </form>
+  </section>
+</main>
+
+<footer class="rodape"><p>Barbearia do Vitão · 2° CIA</p></footer>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal">
+  <div class="modal-caixa">
+    <div class="modal-icone" id="modalIcone">✂️</div>
+    <h3 id="modalTitulo">Corte</h3>
+    <p class="modal-preco" id="modalPreco">R$ 15,00</p>
+    <div class="modal-campo">
+      <label for="modalNome">Nome do cliente</label>
+      <input type="text" id="modalNome" placeholder="Ex: João (opcional)" autocomplete="off">
+    </div>
+    <div class="modal-campo">
+      <label for="modalValor">Valor cobrado (R$)</label>
+      <input type="number" id="modalValor" min="0.01" step="0.01" placeholder="Deixe vazio pro padrão">
+    </div>
+    <div class="modal-botoes">
+      <button class="btn btn-primario" id="btnConfirmar">✓ Confirmar</button>
+      <button class="btn-cancelar" id="btnFecharModal">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- TELA DO PAINEL (oculta inicialmente) -->
+<div id="telaAdmin" style="display:none;position:fixed;inset:0;background:#f4f4f4;z-index:500;overflow-y:auto">
+<style>
+.painel{max-width:860px;margin:0 auto;padding:1.5rem 1.25rem}
+.painel-topo{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;margin-bottom:1.2rem}
+.painel-topo h1{font-size:1.3rem}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.85rem;margin-bottom:1.4rem}
+.caixa-ind{background:#fff;border:1px solid var(--cinza-borda);border-radius:var(--raio);padding:1rem;box-shadow:var(--sombra)}
+.caixa-ind .valor{font-size:1.4rem;font-weight:700}
+.caixa-ind .rotulo{font-size:.75rem;color:var(--cinza-texto);margin-top:.2rem}
+.caixa-ind.lucro .valor{color:var(--verde)}
+.caixa-ind.cgasto .valor{color:var(--vermelho)}
+.caixa-ind.cganho .valor{color:var(--azul)}
+.abas{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+.tab{border:1px solid var(--cinza-borda);border-radius:var(--raio);padding:.45rem .9rem;background:#fff;font-size:.88rem;font-weight:600;transition:.15s}
+.tab.ativa{background:var(--azul);color:#fff;border-color:var(--azul)}
+.lista{display:flex;flex-direction:column;gap:.6rem}
+.item{background:#fff;border:1px solid var(--cinza-borda);border-radius:var(--raio);padding:.8rem 1rem;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;box-shadow:var(--sombra)}
+.item .faixa{flex:1;min-width:150px}
+.item strong{font-size:.93rem}
+.item .detalhe{font-size:.8rem;color:var(--cinza-texto);margin-top:.12rem}
+.nome-cliente{font-size:.82rem;font-weight:600;margin-left:.3rem}
+.tag{font-size:.67rem;font-weight:700;padding:.18rem .5rem;border-radius:999px;margin-left:.3rem;vertical-align:middle}
+.tag.ganho{background:#dff0ff;color:var(--azul)}
+.tag.gasto{background:#fde8e8;color:var(--vermelho)}
+.btn-mini{font-size:.78rem;padding:.32rem .7rem;border:1px solid var(--cinza-borda);border-radius:6px;background:var(--cinza-bg);transition:.15s;white-space:nowrap}
+.btn-mini:hover{border-color:var(--vermelho);color:var(--vermelho)}
+.btn-zerar{font-size:.8rem;padding:.35rem .8rem;border:1px solid #fcc;border-radius:6px;color:var(--vermelho);background:#fff}
+.vazio-painel{text-align:center;color:var(--cinza-texto);padding:2rem 0}
+@media(max-width:600px){.resumo{grid-template-columns:1fr 1fr}}
+</style>
+
+<header class="topo" style="position:sticky;top:0">
+  <div class="topo-linha1">
+    <span class="logo">✂️ <span>Vitão</span></span>
+    <button class="btn-admin" id="btnVoltarSite">← Voltar</button>
+  </div>
+</header>
+
+<main class="painel">
+  <div class="painel-topo">
+    <h1>📊 Painel financeiro</h1>
+    <button class="btn-zerar" id="btnLimparTudo">🗑 Zerar tudo</button>
+  </div>
+
+  <div class="resumo">
+    <div class="caixa-ind cganho">
+      <div class="valor" id="totalGanhos">R$ 0,00</div>
+      <div class="rotulo">Total ganho</div>
+    </div>
+    <div class="caixa-ind cgasto">
+      <div class="valor" id="totalGastos">R$ 0,00</div>
+      <div class="rotulo">Total gasto</div>
+    </div>
+    <div class="caixa-ind lucro">
+      <div class="valor" id="lucroLiquido">R$ 0,00</div>
+      <div class="rotulo">Lucro líquido</div>
+    </div>
+    <div class="caixa-ind">
+      <div class="valor" id="qtdAtend">0</div>
+      <div class="rotulo">Atendimentos</div>
+    </div>
+  </div>
+
+  <div class="abas">
+    <button class="tab ativa" data-tab="tudo">Tudo</button>
+    <button class="tab" data-tab="ganhos">Ganhos</button>
+    <button class="tab" data-tab="gastos">Gastos</button>
+  </div>
+
+  <div class="lista" id="listaRegistros"></div>
+</main>
+</div>
+<!-- FIM PAINEL -->
+
+<script>
+var SERVICOS = [
+  { id:1, nome:'Corte',       preco:15, icone:'✂️', desc:'Corte com acabamento.' },
+  { id:2, nome:'Sobrancelha', preco:5,  icone:'👁️', desc:'Design de sobrancelha.' }
+];
+
+var CHAVE = 'bv_registros';
+function ler()     { return JSON.parse(localStorage.getItem(CHAVE) || '[]'); }
+function salvar(v) { localStorage.setItem(CHAVE, JSON.stringify(v)); }
+function fmt(v)    { return 'R$ ' + v.toFixed(2).replace('.', ','); }
+
+/* toast */
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('visivel');
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove('visivel'); }, 2800);
+}
+
+/* navegação entre telas */
+document.getElementById('btnIrAdmin').addEventListener('click', function(){
+  atualizarPainel();
+  document.getElementById('telaAdmin').style.display = 'block';
+});
+document.getElementById('btnVoltarSite').addEventListener('click', function(){
+  document.getElementById('telaAdmin').style.display = 'none';
+});
+
+/* modal */
+var servicoAtual = null;
+
+function abrirModal(id) {
+  servicoAtual = SERVICOS.find(function(s){ return s.id === id; });
+  if (!servicoAtual) return;
+  document.getElementById('modalIcone').textContent  = servicoAtual.icone;
+  document.getElementById('modalTitulo').textContent = servicoAtual.nome;
+  document.getElementById('modalPreco').textContent  = 'R$ ' + servicoAtual.preco + ',00';
+  document.getElementById('modalNome').value  = '';
+  document.getElementById('modalValor').value = '';
+  document.getElementById('modal').classList.add('visivel');
+  document.getElementById('overlay').classList.add('visivel');
+  document.getElementById('modalNome').focus();
+}
+
+function fecharModal() {
+  document.getElementById('modal').classList.remove('visivel');
+  document.getElementById('overlay').classList.remove('visivel');
+  servicoAtual = null;
+}
+
+function confirmar() {
+  if (!servicoAtual) return;
+  var nome  = document.getElementById('modalNome').value.trim() || 'Cliente';
+  var vi    = parseFloat(document.getElementById('modalValor').value);
+  var valor = (!isNaN(vi) && vi > 0) ? vi : servicoAtual.preco;
+  var lista = ler();
+  lista.push({ id:Date.now(), tipo:'ganho', desc:servicoAtual.nome, cliente:nome, valor:valor, data:new Date().toLocaleString('pt-BR') });
+  salvar(lista);
+  var msg = '✅ ' + servicoAtual.nome + ' — ' + nome + ' — ' + fmt(valor);
+  fecharModal();
+  toast(msg);
+}
+
+document.getElementById('btnConfirmar').addEventListener('click', confirmar);
+document.getElementById('btnFecharModal').addEventListener('click', fecharModal);
+document.getElementById('overlay').addEventListener('click', fecharModal);
+document.getElementById('modalNome').addEventListener('keydown', function(e){ if(e.key==='Enter'){e.preventDefault();confirmar();} });
+
+/* gasto */
+document.getElementById('formGasto').addEventListener('submit', function(e){
+  e.preventDefault();
+  var desc  = document.getElementById('gDesc').value.trim();
+  var valor = parseFloat(document.getElementById('gValor').value);
+  if (!desc || isNaN(valor) || valor <= 0) return;
+  var lista = ler();
+  lista.push({ id:Date.now(), tipo:'gasto', desc:desc, cliente:'', valor:valor, data:new Date().toLocaleString('pt-BR') });
+  salvar(lista);
+  e.target.reset();
+  toast('💸 Gasto de ' + fmt(valor) + ' registrado.');
+});
+
+/* cartões */
+function renderServicos() {
+  var grade = document.getElementById('listaServicos');
+  grade.innerHTML = '';
+  SERVICOS.forEach(function(s){
+    var div = document.createElement('div');
+    div.className = 'cartao-servico';
+    div.innerHTML =
+      '<div class="icone-servico">'+s.icone+'</div>'+
+      '<h3>'+s.nome+'</h3>'+
+      '<p class="desc-servico">'+s.desc+'</p>'+
+      '<div class="preco-servico">R$ '+s.preco+',00</div>'+
+      '<button class="btn-servico" data-id="'+s.id+'">Registrar atendimento</button>';
+    grade.appendChild(div);
+  });
+}
+document.getElementById('listaServicos').addEventListener('click', function(e){
+  var btn = e.target.closest('.btn-servico');
+  if (btn) abrirModal(parseInt(btn.getAttribute('data-id'), 10));
+});
+
+/* painel */
+var filtro = 'tudo';
+
+function atualizarPainel() {
+  var todos  = ler();
+  var ganhos = todos.filter(function(r){ return r.tipo==='ganho'; });
+  var gastos = todos.filter(function(r){ return r.tipo==='gasto'; });
+  var tG     = ganhos.reduce(function(s,r){ return s+r.valor; }, 0);
+  var tGasto = gastos.reduce(function(s,r){ return s+r.valor; }, 0);
+
+  document.getElementById('totalGanhos').textContent  = fmt(tG);
+  document.getElementById('totalGastos').textContent  = fmt(tGasto);
+  document.getElementById('lucroLiquido').textContent = fmt(tG - tGasto);
+  document.getElementById('qtdAtend').textContent     = ganhos.length;
+
+  var exibir = filtro==='ganhos' ? ganhos : filtro==='gastos' ? gastos : todos;
+  var lista  = document.getElementById('listaRegistros');
+  lista.innerHTML = '';
+
+  if (exibir.length === 0) {
+    lista.innerHTML = '<p class="vazio-painel">Nenhum registro aqui ainda.</p>';
+    return;
+  }
+
+  exibir.slice().reverse().forEach(function(r){
+    var div = document.createElement('div');
+    div.className = 'item';
+    var cor    = r.tipo==='ganho' ? '#3483fa' : '#e63946';
+    var sinal  = r.tipo==='ganho' ? '+' : '−';
+    var cliente = r.cliente ? '<span class="nome-cliente">👤 '+r.cliente+'</span>' : '';
+    div.innerHTML =
+      '<div class="faixa">'+
+        '<strong>'+r.desc+'</strong>'+
+        '<span class="tag '+r.tipo+'">'+(r.tipo==='ganho'?'GANHO':'GASTO')+'</span>'+
+        cliente+
+        '<div class="detalhe">'+r.data+'</div>'+
+      '</div>'+
+      '<strong style="color:'+cor+';white-space:nowrap">'+sinal+fmt(r.valor)+'</strong>'+
+      '<button class="btn-mini" data-apagar="'+r.id+'" title="Excluir">🗑</button>';
+    lista.appendChild(div);
+  });
+}
+
+document.getElementById('telaAdmin').addEventListener('click', function(e){
+  var t = e.target.closest('button');
+  if (!t) return;
+
+  if (t.dataset.tab) {
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('ativa'); });
+    t.classList.add('ativa');
+    filtro = t.dataset.tab;
+    atualizarPainel();
+  }
+  if (t.dataset.apagar) {
+    salvar(ler().filter(function(r){ return r.id !== Number(t.dataset.apagar); }));
+    atualizarPainel();
+  }
+  if (t.id === 'btnLimparTudo') {
+    if (confirm('Apagar TODOS os registros? O histórico será zerado.')) {
+      localStorage.removeItem(CHAVE);
+      atualizarPainel();
+    }
+  }
+});
+
+renderServicos();
+</script>
+</body>
+</html>
